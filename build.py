@@ -1,7 +1,7 @@
 """Turn the daily CSV files into one small JSON per coin, ready to be read by a web page.
 
     python3 build.py site      write site/who-BTC.json and the others
-    python3 build.py --age 4   fail if the newest day is more than four days old
+    python3 build.py --age 4   fail if any coin still lacks a day that is more than four days old
 
 Each JSON holds the same numbers in three cell sizes (in minutes):
 1440 = every day, 60 = the last 200 days, 15 = the last 30 days.
@@ -88,11 +88,14 @@ def main(out):
 
 
 def age(limit):
-    last = max(os.path.basename(f)[:-4] for f in glob.glob(os.path.join(HERE, 'cells', '*', '*.csv')))
-    old = (dt.datetime.now(dt.timezone.utc).date() - dt.date.fromisoformat(last)).days
-    print('newest day', last, '-', old, 'days ago')
-    if old > limit:
-        sys.exit('no new day for too long')
+    c, data, gone = config(), load(), []
+    day, end = dt.date.fromisoformat(c['start']), dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(limit)
+    while day < end:
+        gone += [f'{day} {coin}' for coin in c['coins'] if str(day) not in data.get(coin, {})]
+        day += dt.timedelta(1)
+    print('newest day', max((max(x) for x in data.values()), default='none'))
+    if gone:
+        sys.exit(f'{len(gone)} files are still missing after {limit} days: ' + ', '.join(gone[-20:]))
 
 
 if __name__ == '__main__':

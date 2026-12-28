@@ -5,7 +5,8 @@ name: daily
 on:
   schedule:
     - cron: '17,47 7-10 * * *'
-    - cron: '17 15,21 * * *'
+    - cron: '17 15 * * *'
+    - cron: '17 21 * * *'
   workflow_dispatch:
 
 permissions:
@@ -56,5 +57,7 @@ jobs:
         id: pages
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
-      - name: Speak up when no new day has come for a while
+      # At most once a day: a failed run sends the owner an e-mail.
+      - name: Speak up when a day has been missing for too long
+        if: github.event.schedule == '17 21 * * *' || github.event_name == 'workflow_dispatch'
         run: python3 build.py --age 4

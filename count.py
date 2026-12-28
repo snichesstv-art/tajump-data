@@ -68,7 +68,8 @@ def count(lines, day, big):
         last = f[0]
         n += 1
     close()
-    assert int(last) - int(first) + 1 == n, (day, 'trade ids are not in one run', first, last, n)
+    gone = int(last) - int(first) + 1 - n
+    assert 0 <= gone <= n / 100, (day, 'trade numbers do not run on', first, last, n)      # Binance itself leaves one out now and then
     return [[round(x) for x in out[i]] + [clean(price[i]), trades[i]] for i in range(CELLS)], int(first), int(last)
 
 
@@ -101,7 +102,11 @@ def one(job):
         return coin, day, None
     assert hashlib.sha256(raw).hexdigest() == want.decode().split()[0], (name, 'checksum does not match')
     with zipfile.ZipFile(io.BytesIO(raw)) as z, z.open(z.namelist()[0]) as f:
-        return coin, day, count(io.BufferedReader(f, 1 << 20), day, big)[0]
+        rows, a, b = count(io.BufferedReader(f, 1 << 20), day, big)
+    gone = b - a + 1 - sum(r[7] for r in rows)
+    if gone:
+        print('note:', coin, day, gone, 'trade number(s) missing in the file itself', flush=True)
+    return coin, day, rows
 
 
 def read(day):
@@ -159,9 +164,6 @@ def main():
         print('not posted yet:', ', '.join(sorted({d for d, _ in late})), len(late), 'files', flush=True)
     for b in bad:
         print('trouble:', *b, flush=True)
-    old = [d for d in {x[0] for x in late + bad} if (end - dt.date.fromisoformat(d)).days > 3]
-    if old:      # more than three days behind: let the run fail so that somebody hears about it
-        sys.exit('still missing after three days: ' + ', '.join(sorted(old)))
 
 
 if __name__ == '__main__':
