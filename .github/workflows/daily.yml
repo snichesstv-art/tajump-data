@@ -1,0 +1,60 @@
+name: daily
+
+# Binance usually posts yesterday's trades between 07:00 and 10:00 UTC, once in a while much later.
+# Every run looks first and stops when there is nothing new.
+on:
+  schedule:
+    - cron: '17,47 7-10 * * *'
+    - cron: '17 15,21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Count the days that are missing
+        run: python3 count.py
+
+      - name: Keep the new numbers
+        id: keep
+        run: |
+          git add cells
+          if git diff --cached --quiet; then
+            echo "nothing new"
+          else
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -q -m "Trades up to $(basename "$(ls cells/*/*.csv | tail -1)" .csv)"
+            git push -q
+            echo "new=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build the files the chart reads
+        if: steps.keep.outputs.new == 'yes' || github.event_name == 'workflow_dispatch'
+        run: python3 build.py site
+
+      - if: steps.keep.outputs.new == 'yes' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+      - if: steps.keep.outputs.new == 'yes' || github.event_name == 'workflow_dispatch'
+        id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      - name: Speak up when no new day has come for a while
+        run: python3 build.py --age 4
