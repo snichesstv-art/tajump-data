@@ -1,12 +1,13 @@
 name: daily
 
-# Binance usually posts yesterday's trades between 07:00 and 10:00 UTC, once in a while much later.
-# Every run looks first and stops when there is nothing new.
+# Binance usually posts yesterday's trades between 07:00 and 10:00 UTC, once in a while much later,
+# and GitHub leaves out a scheduled run now and then. So this looks often;
+# a run stops at once when there is nothing new.
 on:
   schedule:
-    - cron: '17,47 7-10 * * *'
-    - cron: '17 15 * * *'
-    - cron: '17 21 * * *'
+    - cron: '23,53 7-14 * * *'
+    - cron: '23 1,17 * * *'
+    - cron: '23 21 * * *'
   workflow_dispatch:
 
 permissions:
@@ -64,5 +65,5 @@ jobs:
 
       # At most once a day: a failed run sends the owner an e-mail.
       - name: Speak up when a day has been missing for too long
-        if: github.event.schedule == '17 21 * * *' || github.event_name == 'workflow_dispatch'
+        if: github.event.schedule == '23 21 * * *' || github.event_name == 'workflow_dispatch'
         run: python3 build.py --age 4
