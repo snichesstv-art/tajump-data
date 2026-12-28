@@ -1,6 +1,6 @@
 """Turn the daily CSV files into one small JSON per coin, ready to be read by a web page.
 
-    python3 build.py site      write site/who-BTC.json and the others
+    python3 build.py site      write site/who-BTC.json and the others, and copy bots.json
     python3 build.py --age 4   fail if any coin still lacks a day that is more than four days old
     python3 build.py --same site https://…/
                                print old=yes if that address serves something else than the files in site
@@ -8,7 +8,7 @@
 Each JSON holds the same numbers in three cell sizes (in minutes):
 1440 = every day, 60 = the last 200 days, 15 = the last 30 days.
 """
-import csv, datetime as dt, glob, html, http.client, json, os, sys, urllib.error, urllib.request
+import csv, datetime as dt, glob, html, http.client, json, os, shutil, sys, urllib.error, urllib.request
 
 from count import CELLS, HERE, config
 
@@ -81,6 +81,7 @@ def main(out):
         with open(os.path.join(out, f'who-{coin}.json'), 'w', encoding='utf-8', newline='\n') as f:
             json.dump(j, f, separators=(',', ':'))
         table.append((coin, x['big'], min(days), max(days), len(days)))
+    shutil.copy(os.path.join(HERE, 'bots.json'), out)      # the bots' paper trades, copied as they are
     with open(os.path.join(HERE, 'page.html'), encoding='utf-8') as f:
         page = f.read()
     tr = ''.join(f'<tr><th><a href="who-{a}.json">{a}</a></th><td>${b:,}</td><td>${b // 10:,}</td><td>{e}</td><td>{n}</td></tr>\n' for a, b, s, e, n in map(lambda r: [html.escape(str(v)) if isinstance(v, str) else v for v in r], table))

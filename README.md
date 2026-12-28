@@ -23,6 +23,8 @@ The chart reads one small JSON per coin, for example `who-BTC.json`. The [page o
 
 A new day is added once Binance has posted it, normally between 07:00 and 10:00 UTC.
 
+`bots.json` is something else: the paper trades of the two bots that [TaJump](https://tajump.pages.dev/) shows, from 1 November 2026. They are worked out from the bots' rules and Binance's prices; no real money is behind them. Each trade has its entry, stop, target, reason, and its result after fees, slippage and funding. TaJump follows the open ones with live prices.
+
 ## How the orders are told apart
 
 1. Trades that happened in the same millisecond on the same side are taken as one market order, and their dollars are added up.
@@ -47,6 +49,7 @@ The hourly totals were compared with Binance's own hourly candles for July to De
 - 그 금액이 `coins.json`에 적힌 기준 이상이면 큰손, 기준의 10분의 1 미만이면 개미, 나머지는 중간입니다. 비트코인은 10만 달러 이상과 1만 달러 미만입니다.
 - 거래소는 누구의 주문인지 알려 주지 않습니다. 큰손이 주문을 잘게 나눠 내면 개미 쪽에 섞입니다.
 - 시각은 모두 세계표준시(UTC)라서 한국 시각은 아홉 시간을 더하면 됩니다. 새 하루치는 보통 한국 시각 오후 4시에서 7시 사이에 더해집니다.
+- `bots.json`은 [TaJump](https://tajump.pages.dev/)에 나오는 봇 둘이 2026년 11월 1일부터 한 가상 매매입니다. 봇의 규칙을 바이낸스 시세에 그대로 넣어 셈한 것이고 실제 돈은 없습니다. 들어간 값, 손절, 익절, 들어간 까닭, 수수료와 미끄러짐과 펀딩비를 뺀 결과가 적혀 있습니다.
 - 2026년 10월 27일 한국 시각 오전 9시 2분부터 9시 30분까지는 바이낸스 파일에 체결이 빠져 있어서 여기에도 없습니다.
 
 The data comes from [Binance's public archive](https://data.binance.vision/). This project has nothing to do with Binance, and nothing here is investment advice.
