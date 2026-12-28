@@ -2,11 +2,13 @@
 
     python3 build.py site      write site/who-BTC.json and the others
     python3 build.py --age 4   fail if any coin still lacks a day that is more than four days old
+    python3 build.py --same site https://…/
+                               print old=yes if that address serves something else than the files in site
 
 Each JSON holds the same numbers in three cell sizes (in minutes):
 1440 = every day, 60 = the last 200 days, 15 = the last 30 days.
 """
-import csv, datetime as dt, glob, html, json, os, sys
+import csv, datetime as dt, glob, html, http.client, json, os, sys, urllib.error, urllib.request
 
 from count import CELLS, HERE, config
 
@@ -98,5 +100,25 @@ def age(limit):
         sys.exit(f'{len(gone)} files are still missing after {limit} days: ' + ', '.join(gone[-20:]))
 
 
+def same(out, url):
+    for name in sorted(os.listdir(out)):
+        with open(os.path.join(out, name), 'rb') as f:
+            mine = f.read()
+        try:
+            with urllib.request.urlopen(url + name, timeout=30) as r:
+                old = r.read() != mine
+        except urllib.error.HTTPError as e:
+            old = e.code == 404
+        except (OSError, http.client.HTTPException):
+            old = False      # no answer says nothing, the next run looks again
+        if old:
+            return print('old=yes')
+
+
 if __name__ == '__main__':
-    age(int(sys.argv[2])) if sys.argv[1] == '--age' else main(sys.argv[1])
+    if sys.argv[1] == '--age':
+        age(int(sys.argv[2]))
+    elif sys.argv[1] == '--same':
+        same(*sys.argv[2:4])
+    else:
+        main(sys.argv[1])
