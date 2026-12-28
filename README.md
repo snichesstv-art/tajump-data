@@ -26,7 +26,7 @@ A new day is added once Binance has posted it, normally between 07:00 and 10:00 
 ## How the orders are told apart
 
 1. Trades that happened in the same millisecond on the same side are taken as one market order, and their dollars are added up.
-2. An order is big from the amount given in [`coins.json`](coins.json): $100,000 for BTC, $2,000 for TRX. Each amount was picked so that big orders make up roughly half of the coin's trading.
+2. An order is big from the amount given in [`coins.json`](coins.json): $100,000 for BTC, $2,000 for TRX. From July to December 2026 big orders made up between a third (TAO) and three quarters (TRX) of each coin's trading.
 3. An order is small below a tenth of that amount.
 
 Binance does not say who placed an order. A large trader who splits an order into pieces is counted as small.
@@ -35,7 +35,9 @@ Binance does not say who placed an order. A large trader who splits an order int
 
 ## Gaps
 
-Binance's own file misses the trades from 00:02 to 00:30 UTC on 27 October 2026 for BTC. Those minutes are missing here too.
+Binance's own files miss the trades from about 00:02:45 to 00:30:05 UTC on 27 October 2026, for every coin. Those minutes are missing here too.
+
+The hourly totals were compared with Binance's own hourly candles for July to December 2026. They agree to within 1% in every other hour except one (DOGE, 7 October, 01:00 UTC, 2.3% more here).
 
 ## 한국어
 
@@ -45,5 +47,6 @@ Binance's own file misses the trades from 00:02 to 00:30 UTC on 27 October 2026 
 - 그 금액이 `coins.json`에 적힌 기준 이상이면 큰손, 기준의 10분의 1 미만이면 개미, 나머지는 중간입니다. 비트코인은 10만 달러 이상과 1만 달러 미만입니다.
 - 거래소는 누구의 주문인지 알려 주지 않습니다. 큰손이 주문을 잘게 나눠 내면 개미 쪽에 섞입니다.
 - 시각은 모두 세계표준시(UTC)라서 한국 시각은 아홉 시간을 더하면 됩니다. 새 하루치는 보통 한국 시각 오후 4시에서 7시 사이에 더해집니다.
+- 2026년 10월 27일 한국 시각 오전 9시 2분부터 9시 30분까지는 바이낸스 파일에 체결이 빠져 있어서 여기에도 없습니다.
 
 The data comes from [Binance's public archive](https://data.binance.vision/). This project has nothing to do with Binance, and nothing here is investment advice.
